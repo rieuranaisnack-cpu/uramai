@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="無料相性占い">
+<meta property="og:description" content="二人の名前を入力するだけ！相性スコアを瞬時に診断します。">
+<meta property="og:type" content="website">
+<title>無料相性占い</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --dark: #0d0b0f;
+    --dark2: #181420;
+    --dark3: #221d2e;
+    --red: #c0392b;
+    --text: #e8e0d0;
+    --muted: #888070;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+background: var(–dark);
+color: var(–text);
+font-family: ‘Noto Serif JP’, serif;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: max(40px, env(safe-area-inset-top, 40px)) 20px 60px;
+background-image:
+radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.08) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 100%, rgba(192,57,43,0.07) 0%, transparent 60%);
+-webkit-overflow-scrolling: touch;
+}
+
+h1 {
+font-family: ‘Zen Old Mincho’, serif;
+font-size: 1.6rem;
+letter-spacing: 0.3em;
+color: var(–gold);
+margin-bottom: 8px;
+text-align: center;
+}
+
+.subtitle {
+font-size: 0.75rem;
+color: var(–muted);
+letter-spacing: 0.2em;
+margin-bottom: 36px;
+text-align: center;
+}
+
+.card {
+background: var(–dark2);
+border: 1px solid rgba(201,168,76,0.25);
+border-radius: 16px;
+padding: 28px 24px;
+width: 100%;
+max-width: 400px;
+margin-bottom: 20px;
+}
+
+.input-group {
+margin-bottom: 18px;
+}
+
+label {
+display: block;
+font-size: 0.72rem;
+letter-spacing: 0.15em;
+color: var(–gold);
+margin-bottom: 8px;
+}
+
+input[type=“text”] {
+width: 100%;
+background: var(–dark3);
+border: 1px solid rgba(201,168,76,0.3);
+border-radius: 8px;
+padding: 12px 16px;
+color: var(–text);
+font-family: ‘Noto Serif JP’, serif;
+font-size: 1rem;
+outline: none;
+transition: border-color 0.2s;
+}
+
+input[type=“text”]:focus {
+border-color: var(–gold);
+}
+
+input[type=“text”]::placeholder {
+color: var(–muted);
+font-size: 0.85rem;
+}
+
+.vs {
+text-align: center;
+color: var(–gold);
+font-size: 1.2rem;
+margin: 4px 0 16px;
+letter-spacing: 0.3em;
+}
+
+.btn {
+width: 100%;
+padding: 16px;
+background: linear-gradient(135deg, #c9a84c, #a07830);
+border: none;
+border-radius: 10px;
+color: #1a1200;
+font-family: ‘Zen Old Mincho’, serif;
+font-size: 1rem;
+letter-spacing: 0.25em;
+font-weight: 700;
+cursor: pointer;
+transition: opacity 0.2s, transform 0.1s;
+-webkit-appearance: none;
+touch-action: manipulation;
+}
+
+.btn:hover { opacity: 0.9; }
+.btn:active { transform: scale(0.98); }
+
+/* Result */
+.result-card {
+background: var(–dark2);
+border: 1px solid rgba(201,168,76,0.3);
+border-radius: 16px;
+padding: 32px 24px 28px;
+width: 100%;
+max-width: 400px;
+margin-bottom: 20px;
+display: none;
+text-align: center;
+animation: fadeUp 0.5s ease;
+}
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.names-display {
+font-size: 0.8rem;
+color: var(–muted);
+letter-spacing: 0.1em;
+margin-bottom: 20px;
+}
+
+.circle-wrap {
+position: relative;
+width: 160px;
+height: 160px;
+margin: 0 auto 20px;
+}
+
+.circle-svg {
+width: 160px;
+height: 160px;
+transform: rotate(-90deg);
+}
+
+.circle-bg {
+fill: none;
+stroke: rgba(201,168,76,0.15);
+stroke-width: 8;
+}
+
+.circle-progress {
+fill: none;
+stroke: url(#goldGrad);
+stroke-width: 8;
+stroke-linecap: round;
+stroke-dasharray: 440;
+stroke-dashoffset: 440;
+transition: stroke-dashoffset 1.2s cubic-bezier(0.22,1,0.36,1);
+}
+
+.score-center {
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+text-align: center;
+}
+
+.score-num {
+font-family: ‘Zen Old Mincho’, serif;
+font-size: 2.8rem;
+color: var(–gold-light);
+line-height: 1;
+}
+
+.score-denom {
+font-size: 0.75rem;
+color: var(–muted);
+margin-top: 2px;
+}
+
+.result-label {
+font-family: ‘Zen Old Mincho’, serif;
+font-size: 1.15rem;
+color: var(–gold);
+letter-spacing: 0.2em;
+margin-bottom: 8px;
+}
+
+.result-comment {
+font-size: 0.8rem;
+color: var(–muted);
+line-height: 1.7;
+padding: 0 8px;
+}
+
+/* Detail */
+.detail-card {
+background: var(–dark2);
+border: 1px solid rgba(201,168,76,0.2);
+border-radius: 16px;
+padding: 24px;
+width: 100%;
+max-width: 400px;
+display: none;
+animation: fadeUp 0.6s ease 0.1s both;
+}
+
+.detail-title {
+font-size: 0.85rem;
+letter-spacing: 0.2em;
+color: var(–gold);
+margin-bottom: 20px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.bar-row {
+margin-bottom: 16px;
+}
+
+.bar-label-row {
+display: flex;
+justify-content: space-between;
+margin-bottom: 6px;
+}
+
+.bar-label {
+font-size: 0.78rem;
+color: var(–text);
+letter-spacing: 0.08em;
+}
+
+.bar-score {
+font-size: 0.78rem;
+color: var(–red);
+font-weight: 700;
+}
+
+.bar-track {
+height: 5px;
+background: rgba(255,255,255,0.07);
+border-radius: 99px;
+overflow: hidden;
+}
+
+.bar-fill {
+height: 100%;
+background: var(–red);
+border-radius: 99px;
+width: 0;
+transition: width 1s cubic-bezier(0.22,1,0.36,1);
+}
+
+.retry-btn {
+width: 100%;
+max-width: 400px;
+padding: 12px;
+background: transparent;
+border: 1px solid rgba(201,168,76,0.3);
+border-radius: 10px;
+color: var(–gold);
+font-family: ‘Noto Serif JP’, serif;
+font-size: 0.85rem;
+letter-spacing: 0.2em;
+cursor: pointer;
+margin-top: 4px;
+display: none;
+transition: background 0.2s;
+}
+
+.retry-btn:hover { background: rgba(201,168,76,0.07); }
+
+.stars {
+font-size: 1rem;
+letter-spacing: 4px;
+margin-bottom: 12px;
+color: var(–gold);
+}
+</style>
+
+</head>
+<body>
+
+<h1>✦ 相性占い ✦</h1>
+<p class="subtitle">二人の縁を星が読み解く</p>
+
+<div class="card" id="inputCard">
+  <div class="input-group">
+    <label>あなたのお名前</label>
+    <input type="text" id="name1" placeholder="例：佐藤莉子" maxlength="20">
+  </div>
+  <div class="vs">×</div>
+  <div class="input-group">
+    <label>お相手のお名前</label>
+    <input type="text" id="name2" placeholder="例：田中一郎" maxlength="20">
+  </div>
+  <button class="btn" onclick="doFortune()">占う</button>
+</div>
+
+<div class="result-card" id="resultCard">
+  <div class="names-display" id="namesDisplay"></div>
+  <div class="stars" id="starsEl">★★★★★</div>
+  <div class="circle-wrap">
+    <svg class="circle-svg" viewBox="0 0 160 160">
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f0d080"/>
+          <stop offset="100%" stop-color="#c9a84c"/>
+        </linearGradient>
+      </defs>
+      <circle class="circle-bg" cx="80" cy="80" r="70"/>
+      <circle class="circle-progress" id="progressCircle" cx="80" cy="80" r="70"/>
+    </svg>
+    <div class="score-center">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-denom">/ 100</div>
+    </div>
+  </div>
+  <div class="result-label" id="resultLabel"></div>
+  <div class="result-comment" id="resultComment"></div>
+</div>
+
+<div class="detail-card" id="detailCard">
+  <div class="detail-title">📊 相性の詳細分析</div>
+  <div id="barsContainer"></div>
+</div>
+
+<button class="retry-btn" id="retryBtn" onclick="reset()">もう一度占う</button>
+
+<script>
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+function getScore(n1, n2) {
+  const key = [n1, n2].sort().join('__');
+  const h = hashCode(key);
+  return 45 + (h % 51); // 45〜95
+}
+
+function getSub(n1, n2, seed) {
+  const h = hashCode(n1 + '__' + n2 + '__' + seed);
+  return 40 + (h % 56);
+}
+
+const labels = [
+  { key: '恋愛相性', seed: 'love' },
+  { key: '結婚相性', seed: 'marry' },
+  { key: 'コミュニケーション相性', seed: 'comm' },
+  { key: '信頼相性', seed: 'trust' },
+  { key: '将来の縁', seed: 'future' },
+];
+
+const resultDefs = [
+  { min: 90, label: '運命の二人', stars: '★★★★★', comment: '二人の縁は星に刻まれています。深く強い絆が結ばれており、共に歩む未来が輝かしく見えます。' },
+  { min: 80, label: '非常に相性良好', stars: '★★★★☆', comment: '二人の相性は非常に高く、自然と引き合う力があります。お互いを補い合える関係です。' },
+  { min: 70, label: '相性良好', stars: '★★★★☆', comment: '相性は良く、共にいると心地よい関係です。少しの努力でさらに深まるでしょう。' },
+  { min: 60, label: 'まずまずの相性', stars: '★★★☆☆', comment: '普通の相性です。理解し合う努力が二人の絆を強くするカギです。' },
+  { min: 0, label: '努力が必要', stars: '★★☆☆☆', comment: '相性にはギャップがありますが、それを乗り越えることで強い絆が生まれることもあります。' },
+];
+
+function doFortune() {
+  const n1 = document.getElementById('name1').value.trim();
+  const n2 = document.getElementById('name2').value.trim();
+  if (!n1 || !n2) {
+    alert('お名前を両方入力してください');
+    return;
+  }
+
+  const score = getScore(n1, n2);
+  const def = resultDefs.find(d => score >= d.min);
+  const subs = labels.map(l => ({ label: l.key, score: getSub(n1, n2, l.seed) }));
+
+  // Show result
+  document.getElementById('inputCard').style.display = 'none';
+  const rc = document.getElementById('resultCard');
+  rc.style.display = 'block';
+  document.getElementById('namesDisplay').textContent = n1 + ' × ' + n2;
+  document.getElementById('starsEl').textContent = def.stars;
+  document.getElementById('resultLabel').textContent = def.label;
+  document.getElementById('resultComment').textContent = def.comment;
+
+  // Animate circle
+  const circ = 2 * Math.PI * 70;
+  const offset = circ * (1 - score / 100);
+  setTimeout(() => {
+    document.getElementById('progressCircle').style.strokeDashoffset = offset;
+  }, 100);
+
+  // Count up score
+  let cur = 0;
+  const target = score;
+  const step = Math.ceil(target / 60);
+  const interval = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    document.getElementById('scoreNum').textContent = cur;
+    if (cur >= target) clearInterval(interval);
+  }, 20);
+
+  // Detail bars
+  const dc = document.getElementById('detailCard');
+  dc.style.display = 'block';
+  const container = document.getElementById('barsContainer');
+  container.innerHTML = '';
+  subs.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label-row">
+        <span class="bar-label">${s.label}</span>
+        <span class="bar-score">${s.score}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bar${i}"></div></div>
+    `;
+    container.appendChild(row);
+    setTimeout(() => {
+      document.getElementById('bar' + i).style.width = s.score + '%';
+    }, 300 + i * 80);
+  });
+
+  document.getElementById('retryBtn').style.display = 'block';
+}
+
+function reset() {
+  document.getElementById('name1').value = '';
+  document.getElementById('name2').value = '';
+  document.getElementById('inputCard').style.display = 'block';
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('detailCard').style.display = 'none';
+  document.getElementById('retryBtn').style.display = 'none';
+  document.getElementById('progressCircle').style.strokeDashoffset = 440;
+}
+</script>
+
+</body>
+</html>
